@@ -9,9 +9,8 @@ The most important feature of ObservableCollections is the ability to observe ch
 * Transactionality.  Though most collection listener interfaces expose the notion of batching, or receiving several (usually related) updates in each event, most standard implementations of these interface have very little ability to utilize this.  Instead, the implementations contain singular add, remove, and set methods.  ObservableCollection takes advantage of BetterCollection's [Transactionality](https://github.com/Updownquark/Qommons/wiki/BetterCollection-API#transactionality) API to batch operations within a transaction, even if multiple methods cause those operations.  This has the potential to drastically reduce the number of change events listeners receive.  And using the Qommons Causable API, those listeners may be able to reduce even further the work they must perform on multiple events with a common cause.
 * A standard.  ObservableCollection is agnostic of any particular application and its API is robust enough to use for almost any list model-like purpose.  Swing UI data model implementations which wrap ObservableCollections are supplied and any UI library model interfaces should be compatible with the ObservableCollection API.  Services which would typically expose a standard List and then a custom modification listener API can be replaces with an ObservableCollection, which can drive other data models and UI models.
 
-# Dynamic Transformation
-**(The Flow API)**
-ObservableCollection contains the `flow()` method, which returns a `CollectionDataFlow` instance.  CollectionDataFlow contains many methods that produce new CollectionDataFlow instances that are derived from the source using one of many different types of flow operations.  A derived flow instance can be collected into a new ObservableCollection.  This derived collection will maintain a dynamic connection to the root collection's data, but will present it according to the flow operations used to produce it.  Most flow operations are parallel to operations in Java's Stream API, including filtering, mapping, sorting, distinctness, and flattening.
+## Dynamic Transformation
+ObservableCollection contains the `flow()` method, which returns a `CollectionDataFlow` instance.  CollectionDataFlow contains many methods that produce new CollectionDataFlow instances that are derived from the source using one of many different types of flow operations.  A derived flow instance can be collected into a new ObservableCollection.  This derived collection will maintain a dynamic connection to the root collection's data, but will present it according to the flow operations used to produce it.  Most flow operations are parallels to operations in Java's Stream API, including filtering, mapping, sorting, distinctness, and flattening.
 
 The Flow API differs from the Stream API in that the Stream API produces an independent, static collection that is result of a stream operation applied to a collection's state at the point in time that the stream was collected.  But the Flow API produces an ObservableCollection with a dynamic connection to its source, so that its content changes with the source collection's content, according to the flow's derivation.  So a collection derived by flow is like the result a stream operation always applied to the collection's latest state.
 
@@ -28,8 +27,45 @@ Other dynamic transformations that produce values instead of collections are als
 * reduce() provides the scalar result of an operation applied to all values in the collection
 * minBy()/maxBy() provide the minimum or maximum value in the collection by a given Comparator
 
+## Run-time Type Safety
+ObservableCollection exposes the `getType()` method which returns a [TypeToken](https://google.github.io/guava/releases/23.0/api/docs/com/google/common/reflect/TypeToken.html) describing the type of values that may be present in the collection.  Values whose type is incompatible with the collection's type cannot be added to the collection.
 
-* filter().  Produces a flow that may exclude some of the source flow's values.
+## Formalized Element Equivalence
+As mentioned in the [BetterSet](https://github.com/Updownquark/Qommons/wiki/BetterCollection-API#betterset) documentation, even Java's standard Set implementations at times bend or break the Set contract which says that a Set may never contain multiple items for which `item1.equals(item2)`.  The BetterCollection API recognizes this and instead treats element equivalence as an implementation detail of each collection.
+
+The ObservableCollection API formalizes this with the Equivalence interface.  Using this interface, custom notions of equivalence can be defined for any type of object and ObservableCollections can be created using these custom equivalence notions for their search and modification by value methods as well as ObservableSet distinctness.
+
+# Characteristics
+ObservableCollection extends [BetterList](https://github.com/Updownquark/Qommons/wiki/BetterCollection-API#betterlist).  So any ObservableCollection needs to know the position of its elements in terms of indexes.
+
+# Features
+The reverse method defined by BetterCollection is overridden in ObservableCollection to produce an ObservableCollection.
+
+# Extensions
+## ObservableSet
+ObservableSet is an ObservableCollection that extends [BetterSet](https://github.com/Updownquark/Qommons/wiki/BetterCollection-API#betterset).  An ObservableSet may never contain 2 [[equivalent|ObservableCollection-API#formalized-element-equivalence]] values.  Like Java's Set and BetterSet, ObservableSet is mainly a tagging interface and adds no new features.
+
+##ObservableSortedSet
+ObservableSortedSet is an ObservableCollection that extends [BetterSortedSet](https://github.com/Updownquark/Qommons/wiki/BetterCollection-API#bettersortedset).
+
+ObservableSortedSet adds the `ObservableElement<E> observeRelative(Comparable<E>, SortedSearchFilter, Supplier<E>)` method, which supplies an observable element whose contents are the result of `BetterSortedSet.search(search, filter)` on the sorted set, or the value supplied by the supplier if the search would return a null element.
+
+All the headSet/tailSet/subSet methods, as well as the subList and reverse methods, are overridden to return ObservableSortedSets.
+
+# Transformations
+The CollectionDataFlow interface contains many methods which produce a new flow instance (flow instances themselves are immutable) representing data derived from the source in some way.  These operations may produce a DistinctDataFlow, which is a CollectionDataFlow that produces an [[ObservableSet|ObservableCollection-API#observableset]] when collected, or a DistinctSortedDataFlow, which produces an [[ObservableSortedSet|ObservableCollection-API#observablesortedset]].
+
+* filter().  Produces a flow that may exclude some of the source flow's values.  Will be distinct or distinct-sorted as the source is.
 * map().  Produces a flow whose values are the result of a mapping function applied to the source flow's values.
 * combine().  Produces a flow whose values are the result of a mapping function applied to both the source flow's values and one or more other ObservableValues.
-* sorted(Comparator).  Produces a flow with the same values as the source flow, but ordered according to the given comparator.  
+* sorted(Comparator).  Produces a flow with the same values as the source flow, but ordered according to the given comparator.
+* distinct().  Produces a distinct flow according to the source's [[equivalence|ObservableCollection-API#formalized-element-equivalence]].  Resulting collections will have the same values as the source, but with duplicate equivalent values eliminated.  Various options are available to determine the order of the resulting elements and which source element will be the representative in the distinct collection if there are other equivalent elements.
+* distinctSorted().  Produces a distinct-sorted flow according to the given comparator.
+* filterMod().  Produces a flow (distinct or distinct-sorted as the source is) that can prevent all or some modifications to the derived collection.  Changes to the source collection will still be represented in the derived collection, but the filter would be applied to any modifications coming from the derived collection.
+* immutable().  A shortcut for `filterMod(f->f.immutable(StdMsg.UNSUPPORTED_OPERATION, true)`.  Prevents any actual modification to the derived collection.  Does not prevent element updates, where the value of an element is set to the same value it had.
+* flatMap().  Produces a flow containing all elements from the collections produced by a CollectionDataFlow-producing mapping function applied to each of the source's values.  Analagous to Stream.flatMap(Function).
+* flattenValues().  Produces a flow containing all the values from the ObservableValues produced by an ObservableValue-producing mapping function applied to each of the source's values.
+* whereContained().  Produces a flow containing all of the source's values that are, or are not, also present in another CollectionDataFlow.
+* withEquivalence.  Produces a flow with the same data as the source, but whose [[equivalence|ObservableCollection-API#formalized-element-equivalence]] is as specified.
+* refresh().  Produces a flow with the same data as the source, but that fires an update on all derived elements whenever the given observable fires.  This method is useful when combined with filter or map when the filter or mapping function may vary.  The refresh event gives the filtered collection a chance to re-evaluate the element's inclusion in the derived collection, or allows the mapped collection to recognize that the derived value has changed even though the source hasn't.  The filter or map operation must be called on the refreshed flow (not vice-versa) for this to work.
+* refreshEach().  Produces a flow with the same data as the source, but that fires an update for its elements when the observable produced by a mapping function on the source value fires.
