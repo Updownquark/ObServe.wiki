@@ -1,4 +1,4 @@
-# Quick User Interface Creation Kit
+# Quark User Interface Creation Kit
 
 ## This doc is definitely a work in progress.  It aspires to eventually be the root page for a full tutorial on the Quick UI creation toolkit, but at the moment it shall serve as a disorganized resting place for ideas on documenting it.
 
