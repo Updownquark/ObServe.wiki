@@ -1,8 +1,32 @@
 # Quark User Interface Creation Kit
 
-## This doc is definitely a work in progress.  It aspires to eventually be the root page for a full tutorial on the Quick UI creation toolkit, but at the moment it shall serve as a disorganized resting place for ideas on documenting it.
+Quick is a toolkit that is designed for creating user interfaces.  Its use of [Qonfig](https://github.com/Updownquark/Qommons/wiki/Qonfig) and [[Expresso|Expresso]] APIs make it extremely quick, easy, and intuitive to create complicated user interfaces with many responsive, interacting widgets.
 
-Stages:
-1. Parsing -- The XML is read in and parsed for syntax.  Expressions, patterns, and other value types are also parsed for structure, but not interpreted at all.  The result of this stage is a QonfigDocument containing a root QonfigElement populated with children and attribute and element values, which may be ObservableExpressions or other parsed structures.
-2. Interpretation -- Takes QonfigElements and attribute values and interprets them into a QuickDocument.  This document contains a root QuickComponentDef that is not directly usable as a component, but has all the information it needs to create one.  The document also contains an ObservableModelSet, which has fleshed-out definitions for every model value that will be usable by the user interface.  Each of these values contains no application data, but is aware of its type and how it relates to other values in the model set.  Expressions and other values in this structure are interpreted into ValueContainers which know how to take actual instances of model data and transform them into values, collections, or other structures that are linked in to the application's models.
-3. Instantiation -- Takes the QuickDocument and any external models defined in the document's models and creates component structures backed by models populated from the interpreted expressions in the attribute and element values.
+## Stages
+Quick is designed in a series of stages.
+| Layer Name | Input | Output | Exception(s) |
+| ------------- | ------ | ------- | -------------- |
+| [XML Parsing](#XML-Parsing) | Binary or Text stream | StrictXmlReader | IOException, TextParseException |
+| [Qonfig Parsing](#Qonfig-Parsing) | StrictXmlReader | QonfigDocument | QonfigParseException | 
+| [Qonfig Interpretation](#Qonfig-Interpretation) | QonfigDocument | ExElement.Def | QonfigInterpretationException | 
+| [Expresso/Quick Interpretation](#Expresso-Quick-Interpretation) | ExElement.Def | ExElement.Interpreted | ExpressoInterpretationException | 
+| [Instantiation](#Instantiation) | ExElement.Interpreted | ExElement | ModelInstantiationException |
+| [Rendering](#Rendering) | ExElement | Rendered and displayed UI | | 
+
+### XML Parsing
+Parses XML from a stream, validating only XML syntax
+
+### Qonfig Parsing
+Validates the XML with Qonfig and produces a Qonfig-structured document that can be easily processed.
+
+### Qonfig Interpretation
+Interprets the Qonfig document to produce an element definition.  Expressions are parsed for syntax only.  No type information is inferred and no reflection done.  The output of this stage corresponds to the first layer of the [[Expresso|Expresso]] API.
+
+### Expresso/Quick Interpretation
+All the piping for the data flow is put together.  Types are resolved, reflection is performed. The final result is capable of producing the structure that will be used in the application, but contains no model value instances.  Hence multiple calls to the Instantiation method on a single Interpreted instance with independent inputs will produce independent copies.  The output of this stage corresponds to the second layer of the Expresso API.
+
+### Instantiation
+Produces the structure that will actually be used in the application.  This structure contains all the values linked together and initialized correctly.  It can be used to power a service or further interpreted to construct some other observable structure or user interface.  The output of this stage corresponds to the third layer of the Expresso API.
+
+### Rendering
+Interprets the structure into a user interface, using all the observable values, collections, etc. as models to the various widgets.
