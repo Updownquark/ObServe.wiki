@@ -1,4 +1,4 @@
-# Quark User Interface Creation Kit
+# Quark's Ultimate Interface Creation Kit
 
 Quick is a toolkit that is designed for creating user interfaces.  Its use of [Qonfig](https://github.com/Updownquark/Qommons/wiki/Qonfig) and [[Expresso|Expresso]] APIs make it extremely quick, easy, and intuitive to create complicated user interfaces with many responsive, interacting widgets.
 
