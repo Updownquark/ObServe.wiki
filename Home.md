@@ -9,6 +9,7 @@ Of special note are
 * [[Quick|Quick]]
 
 It also contains a few miscellaneous utilities:
+* ObservableFile, an observable extension of Qommons' BetterFile API
 * An observable implementation of OSGI's dependency injection API
 * EntityReflector, a utility for creating observable instances of APIs
 * PanelPopulation, an API for easily creating powerful Java Swing user interfaces backed by Observable data
