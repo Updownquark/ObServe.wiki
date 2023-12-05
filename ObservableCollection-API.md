@@ -27,9 +27,6 @@ Other dynamic transformations that produce values instead of collections are als
 * reduce() provides the scalar result of a binary operation applied to all values in the collection
 * minBy()/maxBy() provide the minimum or maximum value in the collection according to a given Comparator
 
-## Run-time Type Safety
-ObservableCollection exposes the `getType()` method which returns a [TypeToken](https://google.github.io/guava/releases/23.0/api/docs/com/google/common/reflect/TypeToken.html) describing the type of values that may be present in the collection.  Values whose type is incompatible with the collection's type cannot be added to the collection.
-
 ## Formalized Element Equivalence
 As mentioned in the [BetterSet](https://github.com/Updownquark/Qommons/wiki/BetterCollection-API#betterset) documentation, even Java's standard Set implementations at times bend or break the Set contract which says that a Set may never contain multiple items for which `item1.equals(item2)`.  The BetterCollection API recognizes this and instead treats element equivalence as an implementation detail of each collection.
 
@@ -45,10 +42,13 @@ The reverse method defined by BetterCollection is overridden in ObservableCollec
 ## ObservableSet
 ObservableSet is an ObservableCollection that extends [BetterSet](https://github.com/Updownquark/Qommons/wiki/BetterCollection-API#betterset).  An ObservableSet may never contain 2 [[equivalent|ObservableCollection-API#formalized-element-equivalence]] values.  Like Java's Set and BetterSet, ObservableSet is mainly a tagging interface and adds no new features.
 
+## ObservableSortedCollection
+ObservableSortedCollection is an ObservaleCollection that extends [BetterSortedList](https://github.com/Updownquark/Qommons/wiki/BetterCollection-API#bettersortedlist).
+
+ObservableSortedCollection adds the `ObservableElement<E> observeRelative(Comparable<E>, SortedSearchFilter, Supplier<E>)` method, which supplies an observable element whose contents are the result of `BetterSortedList.search(search, filter)` on the sorted collection, or the value supplied by the supplier if the search would return a null element.
+
 ## ObservableSortedSet
 ObservableSortedSet is an ObservableCollection that extends [BetterSortedSet](https://github.com/Updownquark/Qommons/wiki/BetterCollection-API#bettersortedset).
-
-ObservableSortedSet adds the `ObservableElement<E> observeRelative(Comparable<E>, SortedSearchFilter, Supplier<E>)` method, which supplies an observable element whose contents are the result of `BetterSortedSet.search(search, filter)` on the sorted set, or the value supplied by the supplier if the search would return a null element.
 
 All the headSet/tailSet/subSet methods, as well as the subList and reverse methods, are overridden to return ObservableSortedSets.
 
@@ -58,15 +58,18 @@ The CollectionDataFlow interface contains many methods which produce a new flow 
 * filter().  Produces a flow that may exclude some of the source flow's values.  Will be distinct or distinct-sorted as the source is.
 * map().  Produces a flow whose values are the result of a mapping function applied to the source flow's values.
 * combine().  Produces a flow whose values are the result of a mapping function applied to both the source flow's values and one or more other ObservableValues.
-* sorted(Comparator).  Produces a flow with the same values as the source flow, but ordered according to the given comparator.
+* transform().  Basically the same functionality as map() or combine(), but with a better and more customizable API.
+* sorted(Comparator).  Produces a sorted flow with the same values as the source flow, but ordered according to the given comparator.
 * distinct().  Produces a distinct flow according to the source's [[equivalence|ObservableCollection-API#formalized-element-equivalence]].  Resulting collections will have the same values as the source, but with duplicate equivalent values eliminated.  Various options are available that affect the order of the resulting elements and which source element will be the representative in the distinct collection if there are other equivalent elements.
 * distinctSorted().  Produces a distinct-sorted flow according to a given comparator.
 * filterMod().  Produces a flow (distinct or distinct-sorted as the source is) that can prevent all or some modifications to the derived collection.  Changes to the source collection will still be represented in the derived collection, but the filter would be applied to any modifications coming from the derived collection.
-* immutable().  A shortcut for `filterMod(f->f.immutable(StdMsg.UNSUPPORTED_OPERATION, true)`.  Prevents any actual modification to the derived collection.  Does not prevent element updates, where the value of an element is set to the same (identical, not equivalent) value it had.
+* unmodifiable().  A shortcut for `filterMod(f->f.unmodifiable(StdMsg.UNSUPPORTED_OPERATION, true)`.  Prevents any actual modification to the derived collection.  Does not prevent element updates, where the value of an element is set to the same (identical, not equivalent) value it had.
+* catchUpdates().  Produces a flow that allows update events, even if its source collection doesn't.  Instead of passing update operations along to the parent and allowing it to handle the change from the bottom up, this collection intercepts them and fires them only to collections produced by this flow.
 * flatMap().  Produces a flow containing all elements from the collections produced by a CollectionDataFlow-producing mapping function applied to each of the source's values.  Analagous to Stream.flatMap(Function).
 * flattenValues().  Produces a flow containing all the values from the ObservableValues produced by an ObservableValue-producing mapping function applied to each of the source's values.
+* cross().  Produces a flow that is "crossed" with another collection, one that will have an element for each element pairing in the two collections.  I.e. the result will have A x B elements where A is the number of elements in the source collection and B is the number of elements in the collection to be crossed with.  Each element will be the result of some combination between an element in the source collection and an element in the collection crossed with.
 * whereContained().  Produces a flow containing all of the source's values that are, or are not, also present in another CollectionDataFlow.
 * withEquivalence().  Produces a flow with the same data as the source, but whose [[equivalence|ObservableCollection-API#formalized-element-equivalence]] is as specified.  Can be used before distinct() to produce ObservableSets with different equivalence than the source.
 * refresh().  Produces a flow with the same data as the source, but that fires an update on all derived elements whenever the given observable fires.  This method is useful when combined with filter or map when the filter or mapping function's results are known to be variable.  The refresh event gives the filtered collection a chance to re-evaluate the source element's inclusion in the derived collection, or allows the mapped collection to recognize that the derived value has changed even though the source hasn't.  The filter or map operation must be called on the refreshed flow (not vice-versa) for this to work.
 * refreshEach().  Produces a flow with the same data as the source, but that fires an update for its elements when the observable produced by a mapping function on the source value fires.
-* groupBy().  Produces a MultiMapFlow, which can produce an ObservableMultiMap whose key set contains all distinct values produced by the given mapping function applied to the source values, and whose values for each key are the source values for which the mapping function produced an equivalent to that key.  The version that accepts a Comparator produces a SortedMultiMapFlow. **ObservableMultiMaps are not working as of this writing.**
+* groupBy().  Produces a MultiMapFlow, which can produce an ObservableMultiMap whose key set contains all distinct values produced by the given mapping function applied to the source values, and whose values for each key are the source values for which the mapping function produced an equivalent to that key.  The version that accepts a Comparator produces a SortedMultiMapFlow.
