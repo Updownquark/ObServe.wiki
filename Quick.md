@@ -1,6 +1,6 @@
 # Quark's Ultimate Interface Creation Kit
 
-Quick is a toolkit that is designed for creating user interfaces.  Its use of [Qonfig](https://github.com/Updownquark/Qommons/wiki/Qonfig) and [[Expresso|Expresso]] APIs make it extremely quick, easy, and intuitive to create complicated user interfaces with many responsive, interacting widgets.
+Quick is a toolkit that was originally designed for creating user interfaces.  Its use of [Qonfig](https://github.com/Updownquark/Qommons/wiki/Qonfig) and [[Expresso|Expresso]] APIs make it extremely quick, easy, and intuitive for developers to create complicated user interfaces with many responsive, stylish, interacting widgets.
 
 ## Stages
 Quick is designed in a series of stages.
@@ -34,3 +34,107 @@ This clean break cannot be enforced, but an attempt was made to clear all struct
 
 ### Rendering
 Interprets the structure into a user interface, using all the observable values, collections, etc. as models to the various widgets.
+
+This stage is not actually a part of the Quick API, but rather must be implemented separately for each environment in which Quick is to be run.  A Java Swing implementation is provided which renders Quick widgets as widgets in a 2D desktop user interface.
+
+## Styles
+Integral to Quick is the notion of styles.  Quick styles share some commonality with Cascading Style Sheets, which are the best way to change the appearance of elements in an HTML document.  Like CSS:
+* Quick styles may be specified on the element they target or in separate style sheets.
+* Quick styles operate on style attributes, like background color or text size.
+* Quick styles from style sheets can be targeted to certain element types or declared classes (style-sets in Quick).
+
+Unlike CSS, however, Quick styles:
+* Can have values that are expressions, changing with model values in the application
+* Can have conditions that activate or deactivate the style
+* Are specified using XML just like Quick itself, instead of in a separate language within XML attributes
+
+Quick styles were designed with user interfaces in mind, but nothing in the Quick Style API is specific to user interfaces.  Style attributes can be created for any property so that it can be specified via extremely flexible Quick Styles.
+
+## Purposes
+Quick is the end result of a thought process that began more than 15 years ago.  The original idea was to create desktop user interfaces by strict XML.  The original implementation was an attempt at a brand new user interface implementation from the ground up, based on java's Graphics rendering and nothing else, doing all the eventing, layout, rendering itself.
+
+Eventually I determined it would be better to create an API that could be useful outside of desktop user interfaces, e.g. for web or smartphone apps.  Hence I rewrote Quick as an API that compiles XML structures into structures that expose observable model data for each widget, allowing for the possibility of multiple UI implementations that use Quick structures.
+
+This is not necessarily to facilitate write-once-run-anywhere user interfaces that can run without modification on a desktop, web page, or smart phone; a good user interface written for one is likely to be abominable in another.  Rather, Quick is an attempt to create standard user interface language that is extremely fast and easy to work in, which can be used to create user interfaces on many different platforms.
+
+The result is, however, I believe even more than that.  I believe that Quick has become a language that can potentially be used to create more than just user interfaces, but potentially interfaces of many kinds.  Some other potential uses for Quick may be:
+* Binary or REST socket- or HTTP-based server interfaces, with elements representing methods that may be called by remote applications and parameters to those methods.  Parallel client interfaces might be developed in Quick as well.
+* Software services, which publish observable structures for calling code to use.
+
+For now, the only Quick implementation is Java Swing.  Perhaps one day I or others may develop other implementations.
+
+## Toolkits
+As mentioned, Quick is built on the [Qonfig](https://github.com/Updownquark/Qommons/wiki/Qonfig) XML validated language.  The Qonfig language consists of toolkits, each of which specify a set of elements and add-ons.  In Quick toolkits, elements typically (but not always) represent types widgets.  There are 3 Quick toolkits that are provided by default:
+* Quick-Core, which defines basic types which most other Quick toolkits should use to define their widgets.  The core toolkit does not define any actual widgets at all, but rather defines the &lt;widget> type itself and what widget types should look like in Quick toolkits, as well as event listeners, style properties, etc.
+* Quick-Base extends Quick-Core and defines a core set of widgets that most Quick implementations should support.  These include:
+  * Label
+  * Text field
+  * Text area
+  * Button
+  * Check box
+  * Radio button
+  * Toggle button
+  * Combo box
+  * Spinner
+  * Slider
+  * Progress bar
+  * Table
+  * Tree
+  * Tabs
+  * Scroll pane
+  * Split pane
+  * Box (a generic container with a custom layout) and several basic layouts
+  * Field Panel, a container that lays out contents as fields in a form
+  * A few dialog types
+  * Menu bar and menus
+* Quick-X extends Quick-Base and defines a few widget types which are not always present in standard widget toolkits (like Java Swing), but which can be very useful in making powerful user interfaces:
+  * Collapse pane, a panel with a single content widget and a title bar which toggles its content's visibility
+  * Tree Table, a table whose first column is a tree
+  * Combo Button, a button that displays a popup list when clicked, allowing the user to select from a set of actions to perform
+  * Multi Slider, a slider that can have any number of handles (thumbs), also with highly customizable rendering
+  * Tiled Pane, a widget that displays each value in a collection as a rendered widget, similar to a table with a single column, but with more customizable layout, complex rendering, and intuitive interaction.
+
+User interfaces are built by creating XML documents with elements of these types.
+
+## Example
+The following is an example of a complete but extremely simple Quick user interface.
+```xml
+<!--
+    Root XML element.
+    Declare all Quick toolkits to be used with 'xmlns:<name>="Toolkit-Name vM.m".  Toolkits extended by those toolkits will be available as well.
+    'with-extension="window"' brings in the 'title' attribute (and others) so we can set the title on the window.
+-->
+<quick xmlns:base="Quick-Base v0.1" with-extension="window" title="`My App`">
+  <!-- The head section of the document, where we define model data and other non-widget information -->
+  <head>
+    <models>
+      <!-- Define a model named "app" -->
+      <model name="app">
+        <!--
+            Define a value named "text".
+            The initial value here will set the type of the value (String), so it doesn't need to be specified explicitly.
+        --> 
+        <value name="text" init="&quot;This is some text&quot;" />
+      </model>
+    </models>
+  </head>
+  <!--
+      The root widget of the application, a box (simple container with a customizable layout)
+      with an inline-layout (lays out widgets one after another in a single dimension, in this case vertically)
+  -->
+  <box layout="inline-layout" orientation="vertical">
+    <!-- This label has constant text specified in the value of the element -->
+    <label>The value you enter in this text field...</label>
+    <!-- This text field allows the user to edit the 'app.text' model value -->
+    <text-field value="app.text" />
+    <label>...will be reproduced in the label below.</label>
+    <!-- This label's text is the contents of the 'app.text' model value, updating when the model value is changed -->
+    <label value="app.text" />
+  </box>
+</quick>
+```
+When executed, this user interface will look like this:
+
+![Quick Wiki Demo](https://github.com/Updownquark/ObServe/assets/1813157/283f5ae0-47e3-40de-8329-cab00504ae75)
+
+When the user edits the text field (and presses enter or the text field loses focus), the text in the final label will also change.
