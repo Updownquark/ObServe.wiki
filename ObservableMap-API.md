@@ -1,6 +1,6 @@
 # The ObservableMap API
 
-## The ObservableMap API is a logical extension of the [[ObservableCollection|ObservableCollection-API]] API, exposing other [[Observables|Observables] as well.
+## The ObservableMap API is a logical extension of the [[ObservableCollection|ObservableCollection-API]] API, exposing other [[Observables|Observables]] as well.
 
 An Observable Map is a [[BetterMap|https://github.com/Updownquark/Qommons/wiki/BetterMap-API]] extension (also a java.util.Map extension) that exposes its key, value, and entry sets as ObservableCollections, and also publishes observables to facilitate complete dynamic understanding of the contents of a map.
 
