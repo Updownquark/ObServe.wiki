@@ -101,8 +101,10 @@ The following is an example of a complete but extremely simple Quick user interf
 ```xml
 <!--
     Root XML element.
-    Declare all Quick toolkits to be used with 'xmlns:<name>="Toolkit-Name vM.m".  Toolkits extended by those toolkits will be available as well.
-    'with-extension="window"' brings in the 'title' attribute (and others) so we can set the title on the window.
+    Declare all Quick toolkits to be used with 'xmlns:<name>="Toolkit-Name vM.m"'.
+    Toolkits extended by declared toolkits will be available as well.
+    'with-extension="window"' brings in the 'title' attribute (and 'width' and others) so we can set the title on the window.
+    Set the 'width' attribute just so the window is big enough to see the title.
 -->
 <quick xmlns:base="Quick-Base v0.1" with-extension="window" title="`My App`">
   <!-- The head section of the document, where we define model data and other non-widget information -->
