@@ -2,6 +2,19 @@
 
 Quick is a toolkit that was originally designed for creating user interfaces.  Its use of [Qonfig](https://github.com/Updownquark/Qommons/wiki/Qonfig) and [[Expresso|Expresso]] APIs make it extremely quick, easy, and intuitive for developers to create complicated user interfaces with many responsive, stylish, interacting widgets.
 
+## Purposes
+Quick is the end result of a thought process that began more than 15 years ago.  The original idea was to create desktop user interfaces by strict XML.  The original implementation was an attempt at a brand new user interface implementation from the ground up, based on java's Graphics rendering and nothing else, doing all the eventing, layout, rendering itself.
+
+Eventually I determined it would be better to create an API that could be useful outside of desktop user interfaces, e.g. for web or smartphone apps.  Hence I rewrote Quick as an API that compiles XML structures into structures that expose observable model data for each widget, allowing for the possibility of multiple UI implementations that use Quick structures.
+
+This is not necessarily to facilitate write-once-run-anywhere user interfaces that can run without modification on a desktop, web page, or smart phone; a good user interface written for one is likely to be abominable in another.  Rather, Quick is an attempt to create a standard user interface language that is extremely fast and easy to work in, which can be used to create user interfaces on many different platforms.
+
+The result is, however, I believe even more than that.  I believe that Quick has become a language that can potentially be used to create more than just user interfaces, but potentially interfaces of many kinds.  Some other potential uses for Quick may be:
+* Binary or REST socket- or HTTP-based server interfaces, with elements representing methods that may be called by remote applications and parameters to those methods.  Parallel client interfaces might be developed in Quick as well.
+* Software services, which publish observable structures for calling code to use.
+
+For now, the only Quick implementation is Java Swing.  Perhaps one day I or others may develop other implementations.
+
 ## Stages
 Quick is designed in a series of stages.
 | Layer Name | Input | Output | Exception(s) |
@@ -45,23 +58,10 @@ Integral to Quick is the notion of styles.  Quick styles share some commonality 
 
 Unlike CSS, however, Quick styles:
 * Can have values that are expressions, changing with model values in the application
-* Can have conditions that activate or deactivate the style
+* Can have conditions (also dynamic expressions) that activate or deactivate the style
 * Are specified using XML just like Quick itself, instead of in a separate language within XML attributes
 
 Quick styles were designed with user interfaces in mind, but nothing in the Quick Style API is specific to user interfaces.  Style attributes can be created for any property so that it can be specified via extremely flexible Quick Styles.
-
-## Purposes
-Quick is the end result of a thought process that began more than 15 years ago.  The original idea was to create desktop user interfaces by strict XML.  The original implementation was an attempt at a brand new user interface implementation from the ground up, based on java's Graphics rendering and nothing else, doing all the eventing, layout, rendering itself.
-
-Eventually I determined it would be better to create an API that could be useful outside of desktop user interfaces, e.g. for web or smartphone apps.  Hence I rewrote Quick as an API that compiles XML structures into structures that expose observable model data for each widget, allowing for the possibility of multiple UI implementations that use Quick structures.
-
-This is not necessarily to facilitate write-once-run-anywhere user interfaces that can run without modification on a desktop, web page, or smart phone; a good user interface written for one is likely to be abominable in another.  Rather, Quick is an attempt to create standard user interface language that is extremely fast and easy to work in, which can be used to create user interfaces on many different platforms.
-
-The result is, however, I believe even more than that.  I believe that Quick has become a language that can potentially be used to create more than just user interfaces, but potentially interfaces of many kinds.  Some other potential uses for Quick may be:
-* Binary or REST socket- or HTTP-based server interfaces, with elements representing methods that may be called by remote applications and parameters to those methods.  Parallel client interfaces might be developed in Quick as well.
-* Software services, which publish observable structures for calling code to use.
-
-For now, the only Quick implementation is Java Swing.  Perhaps one day I or others may develop other implementations.
 
 ## Toolkits
 As mentioned, Quick is built on the [Qonfig](https://github.com/Updownquark/Qommons/wiki/Qonfig) XML validated language.  The Qonfig language consists of toolkits, each of which specify a set of elements and add-ons.  In Quick toolkits, elements typically (but not always) represent types widgets.  There are 3 Quick toolkits that are provided by default:
@@ -238,3 +238,8 @@ Default values may be specified for the command-line arguments via a 'default' a
 It is also possible to allow specification of arbitrary command-line arguments not matched to any &lt;ext-model> variable by specifying a &lt;list> variable with type "String" in an &lt;ext-model> named "$UNMATCHED$".  Command-line arguments that cannot be matched to an &lt;ext-model> variable by name will be available to the application as an element in this list.
 
 Command-line arguments will be parsed and available to the application via the specified model variables in the &lt;ext-model> model.
+
+## Other Examples
+The ObServe project contains a wealth of simple Quick demo applications using almost all the various widgets, style options, and other tools provided in the Expresso and Quick toolkits.  These are located in the src/test/java/org/observe/quick/swing folder.  Each demo is accompanied by a quick-app file, so each is ready to run.
+
+Anyone interested in creating applications in Quick should run and play with these demos and examine the code to understand just how easy it is to create complex, beautiful user interfaces with Quick.
