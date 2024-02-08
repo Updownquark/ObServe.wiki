@@ -99,22 +99,29 @@ User interfaces are built by creating XML documents with elements of these types
 ## Example
 The following is an example of a complete but extremely simple Quick user interface.
 ```xml
+<?xml version="1.0" encoding="UTF-8"?>
+
 <!--
     Root XML element.
     Declare all Quick toolkits to be used with 'xmlns:<name>="Toolkit-Name vM.m"'.
     Toolkits extended by declared toolkits will be available as well.
-    'with-extension="window"' brings in the 'title' attribute (and 'width' and others) so we can set the title on the window.
-    Set the 'width' attribute just so the window is big enough to see the title.
+    'with-extension="window"' brings in the 'title' attribute (and 'width' and others)
+    so we can set the title on the window.
+    Set the 'width' attribute just so the window is big enough to see the title
 -->
-<quick xmlns:base="Quick-Base v0.1" with-extension="window" title="`My App`">
-  <!-- The head section of the document, where we define model data and other non-widget information -->
+<quick xmlns:base="Quick-Base v0.1" with-extension="window" title="`My App`" width="240">
+  <!--
+    The head section of the document, where we define model data
+    and other non-widget information such as style-sheets
+  -->
   <head>
     <models>
       <!-- Define a model named "app" -->
       <model name="app">
         <!--
             Define a value named "text".
-            The initial value here will set the type of the value (String), so it doesn't need to be specified explicitly.
+            The initial value here will set the type of the value (String),
+            so it doesn't need to be specified explicitly.
         --> 
         <value name="text" init="&quot;This is some text&quot;" />
       </model>
@@ -122,7 +129,8 @@ The following is an example of a complete but extremely simple Quick user interf
   </head>
   <!--
       The root widget of the application, a box (simple container with a customizable layout)
-      with an inline-layout (lays out widgets one after another in a single dimension, in this case vertically)
+      with an inline-layout (lays out widgets one after another in a single dimension,
+      in this case vertically)
   -->
   <box layout="inline-layout" orientation="vertical">
     <!-- This label has constant text specified in the value of the element -->
@@ -130,7 +138,10 @@ The following is an example of a complete but extremely simple Quick user interf
     <!-- This text field allows the user to edit the 'app.text' model value -->
     <text-field value="app.text" />
     <label>...will be reproduced in the label below.</label>
-    <!-- This label's text is the contents of the 'app.text' model value, updating when the model value is changed -->
+    <!--
+      This label's text is the contents of the 'app.text' model value,
+      updating when the model value is changed
+    -->
     <label value="app.text" />
   </box>
 </quick>
@@ -161,7 +172,10 @@ To use QuickApp, create a file containing references to all toolkits, session im
   <!-- References Qonfig toolkits used by the application -->
   <toolkit def="/org/qommons/config/simple-qonfig-reference.qtd" />
   <toolkit def="/org/observe/expresso/qonfig/expresso-core.qtd">
-    <!-- The Expresso-Core toolkit defines the "expression" external type, so we need to specify its implementation -->
+    <!--
+      The Expresso-Core toolkit defines the "expression" external type,
+      so we need to specify its implementation
+    -->
     <value-type>org.observe.expresso.qonfig.ExpressionValueType</value-type>
   </toolkit>
   <toolkit def="/org/observe/expresso/qonfig/expresso-base.qtd" />
@@ -175,7 +189,10 @@ To use QuickApp, create a file containing references to all toolkits, session im
   <interpretation>org.observe.quick.style.QuickStyleInterpretation</interpretation>
   <interpretation>org.observe.quick.QuickCoreInterpretation</interpretation>
   <interpretation>org.observe.quick.base.QuickBaseInterpretation</interpretation>
-  <!-- These classes interpret the Quick data structures as application behaviors: in this case, widgets in a Swing UI -->
+  <!--
+    These classes interpret the Quick data structures as application behaviors:
+    in this case, widgets in a Swing UI
+  -->
   <quick-interpretation>org.observe.quick.swing.QuickCoreSwing</quick-interpretation>
   <quick-interpretation>org.observe.quick.swing.QuickBaseSwing</quick-interpretation>
 </quick-app>
