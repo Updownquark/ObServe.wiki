@@ -15,5 +15,5 @@ It also contains a few miscellaneous utilities:
 * PanelPopulation, an API for easily creating powerful Java Swing user interfaces backed by Observable data
 * TypeTokens, a utility for dealing with Google's very useful TypeToken API
 * InteractiveTestingService, a tool for defining tests that execute within an application and executing them
-* CSVEntitySet, a utility that functions as a very simple relational database persisted with CSV files
+* CSVEntitySet, a utility that functions as a very simple database persisted with CSV files
 * EntityArguments, an extension of the argument parsing utility in Qommons that allows the developer to create an interface defining the data that should be specified in command-line arguments and returns parsed arguments as an instance of that interface.
