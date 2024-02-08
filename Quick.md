@@ -169,16 +169,16 @@ The value would then be accessible to expressions in the document via "app.biz".
 * Accessing fields (e.g. "app.biz.someField")
 * Passing values (e.g. "app.biz.setThis(some.expression)")
 
-The business logic can define fields and method parameters and return values that are observable structures (see [[Observables|Observables]], [[ObservableCollections|ObservableCollection-API]], and [[Observable(Multi)Maps|https://github.com/Updownquark/ObServe/wiki/ObservableMap-API]] that Quick will treat as values, enabling seamless coordination between Quick and the business logic in response to events or actions that occur in the UI or the back end.
+The business logic can define fields and method parameters and return values that are observable structures (see [[Observables|Observables]], [[ObservableCollections|ObservableCollection-API]], and [[Observable(Multi)Maps|https://github.com/Updownquark/ObServe/wiki/ObservableMap-API]] that Quick will treat as normal model structures, enabling seamless, intuitive coordination between Quick and the business logic in response to events or actions that occur in the UI or the back end.
 
 ## Quick-App
-The Quick format is very simple to write, but a great deal of code is needed to run it.  To make this easier, the QuickApp class was created.
+The Quick format is very simple to write, but it is built using many layers, some of them with great complexity, so that a great deal of code is needed to interpret the configuration of an application and run it.  To make this easier, the QuickApp class was created.
 
 QuickApp is a main class whose function is to read a Quick file and perform all the work of parsing, interpreting, instantiating, and rendering it.  QuickApp is agnostic of the nature of the type of rendering.
 
 QuickApp is an extension of [QonfigApp](https://github.com/Updownquark/Qommons/wiki/Qonfig#qonfig-app), and accepts the same &lt;toolkit>, &lt;special-session>, and &lt;interpretation> elements to parse, interpret, and instantiate the Quick data structures.
 
-A least one additional &lt;quick-interpretation> element must be specified, whose text is the name of a class implementing org.observe.quick.QuickInterpretation.  This class helps QuickApp configure a transformation for Quick data structures into application behaviors.
+A least one additional &lt;quick-interpretation> element must be specified, whose text is the name of a class implementing org.observe.quick.QuickInterpretation.  This class helps QuickApp configure transformation for Quick data structures into application behaviors.
 
 To use QuickApp, create a file containing references to all toolkits, session implementation classes, and Qonfig and Quick interpretation classes needed to interpret and execute the application.  Here is the app file for the simple demo above.
 
@@ -278,3 +278,5 @@ QWYSIWYG also provides other tools for understanding the application:
 * Style inspection.  It can sometimes be difficult to understand why a Quick element's style is or is not changing as you intend.  This feature lists all style values for a selected style attribute on a selected element from all the various possible sources (specification on the element, inherited from parent element, inherited from a style-sheet), each listed with its source, condition, value expression, and actual value (only when active).  The styles are sorted by priority and the active style value is highlighted.  Changes to models in the application show in the table.  This enables a complete understanding of why an element looks or behaves the way it does, enabling troubleshooting of style issues.
 
 A "Toolkits" view is also provided which contains a view of each Qonfig toolkit loaded by the application.  Each value type, add-on, element-def, attribute, child, and element value in each toolkit is represented with its documentation, hyper-linked to references and inherited information.
+
+QWYSIWYG is written in Quick.  It's by far the most complex Quick application packaged in ObServe.  As such, examining its source can provide a lot of insight into how to create complex applications in Quick with lots of custom functionality and UI interaction.
