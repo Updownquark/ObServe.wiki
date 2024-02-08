@@ -1,15 +1,15 @@
 # Quark's Ultimate Interface Creation Kit
 
-Quick is a toolkit that was originally designed for creating user interfaces.  Its use of [Qonfig](https://github.com/Updownquark/Qommons/wiki/Qonfig) and [[Expresso|Expresso]] APIs make it extremely quick, easy, and intuitive for developers to create complicated user interfaces with many responsive, stylish, interacting widgets.
+Quick is a toolkit that was originally designed for creating user interfaces.  Its use of the [Qonfig](https://github.com/Updownquark/Qommons/wiki/Qonfig) and [[Expresso|Expresso]] APIs make it extremely quick, easy, and intuitive for developers to create complicated user interfaces with many responsive, stylish, interacting widgets.
 
 ## Purposes
-Quick is the end result of a thought process that began more than 15 years ago.  The original idea was to create desktop user interfaces by strict XML.  The original implementation was an attempt at a brand new user interface implementation from the ground up, based on java's Graphics rendering and nothing else, doing all the eventing, layout, rendering itself.
+Quick is the end result of a thought process that began more than 15 years ago.  The original idea was to create desktop user interfaces by strict XML: similarly to HTML, but easier.  The original implementation was an attempt at a brand new user interface implementation from the ground up, based on java's Graphics rendering and nothing else, doing all the eventing, layout, rendering itself.
 
 Eventually I determined it would be better to create an API that could be useful outside of desktop user interfaces, e.g. for web or smartphone apps.  Hence I rewrote Quick as an API that compiles XML structures into structures that expose observable model data for each widget, allowing for the possibility of multiple UI implementations that use Quick structures.
 
 This is not necessarily to facilitate write-once-run-anywhere user interfaces that can run without modification on a desktop, web page, or smart phone; a good user interface written for one is likely to be abominable in another.  Rather, Quick is an attempt to create a standard user interface language that is extremely fast and easy to work in, which can be used to create user interfaces on many different platforms.
 
-The result is, however, I believe even more than that.  I believe that Quick has become a language that can potentially be used to create more than just user interfaces, but potentially interfaces of many kinds.  Some other potential uses for Quick may be:
+The result is, however, I believe even more than that.  I believe that Quick has become a language that can potentially be used to create more than just user interfaces, but potentially interfaces of many kinds, or other kinds of applications altogether.  Some other potential uses for Quick may be:
 * Binary or REST socket- or HTTP-based server interfaces, with elements representing methods that may be called by remote applications and parameters to those methods.  Parallel client interfaces might be developed in Quick as well.
 * Software services, which publish observable structures for calling code to use.
 
@@ -152,6 +152,25 @@ When executed, this user interface will look like this:
 
 When the user edits the text field (and presses enter or the text field loses focus), the text in the final label will also change.
 
+## External code
+Very simple Quick applications can run without a line of Java code, but Quick is not designed to handle complex business logic.  A pattern for complex Quick application design is to create a Java class to handle complex business logic and interface with it using Quick.
+
+A typical example of this would be to define a model value in the &lt;models> of the &lt;head> section of the Quick document to create an instance of the business logic class that will be used by the Quick application, e.g.
+```xml
+  <models>
+    <model name="app">
+      <constant name="biz">new MyBusinessImplementation()</constant>
+    </model>
+  </models>
+```
+
+The value would then be accessible to expressions in the document via "app.biz".  Expressions can interact with the business logic by:
+* Calling methods (e.g. "app.biz.doSomething()"
+* Accessing fields (e.g. "app.biz.someField")
+* Passing values (e.g. "app.biz.setThis(some.expression)")
+
+The business logic can define fields and method parameters and return values that are observable structures (see [[Observables|Observables]], [[ObservableCollections|ObservableCollection-API]], and [[Observable(Multi)Maps|https://github.com/Updownquark/ObServe/wiki/ObservableMap-API]] that Quick will treat as values, enabling seamless coordination between Quick and the business logic in response to events or actions that occur in the UI or the back end.
+
 ## Quick-App
 The Quick format is very simple to write, but a great deal of code is needed to run it.  To make this easier, the QuickApp class was created.
 
@@ -243,3 +262,19 @@ Command-line arguments will be parsed and available to the application via the s
 The ObServe project contains a wealth of simple Quick demo applications using almost all the various widgets, style options, and other tools provided in the Expresso and Quick toolkits.  These are located in the src/test/java/org/observe/quick/swing folder.  Each demo is accompanied by a quick-app file, so each is ready to run.
 
 Anyone interested in creating applications in Quick should run and play with these demos and examine the code to understand just how easy it is to create complex, beautiful user interfaces with Quick.
+
+## QWYSIWYG
+The QWYSIWYG application was developed to help developers understand the flow of data in a Quick document.  QWYSIWYG loads a Quick document and displays it parallel to a representation of the XML definition of the document.  The XML definition is syntax-highlighted and provides information on various parts of the application:
+* Hovering over a model value will display the current value in that model
+* Ctrl+Clicking on a model value will jump to the declaration of that value
+* Hovering over an element name will pop up a description of the element and the role it is fulfilling in its parent
+* Hovering over an add-on name will pop up a description of the add-on
+* Hovering over an attribute name or an attribute value or element value will pop up a description of the attribute or value's function as well as its current value
+* If the qwysiwyg.qtd toolkit and qwysiwyg-default.qss style sheet are imported by the application, hovering over a widget element in the XML will cause the widget in the user interface to be accented.
+
+QWYSIWYG also provides other tools for understanding the application:
+* Watch Expressions, which display the current value of an expression on some element, updating as the value changes in the application
+* Watch Actions, expressions that cause custom actions to occur when they turn true
+* Style inspection.  It can sometimes be difficult to understand why a Quick element's style is or is not changing as you intend.  This feature lists all style values for a selected style attribute on a selected element from all the various possible sources (specification on the element, inherited from parent element, inherited from a style-sheet), each listed with its source, condition, value expression, and actual value (only when active).  The styles are sorted by priority and the active style value is highlighted.  Changes to models in the application show in the table.  This enables a complete understanding of why an element looks or behaves the way it does, enabling troubleshooting of style issues.
+
+A "Toolkits" view is also provided which contains a view of each Qonfig toolkit loaded by the application.  Each value type, add-on, element-def, attribute, child, and element value in each toolkit is represented with its documentation, hyper-linked to references and inherited information.
