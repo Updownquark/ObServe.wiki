@@ -140,3 +140,84 @@ When executed, this user interface will look like this:
 ![Quick Wiki Demo](https://github.com/Updownquark/ObServe/assets/1813157/283f5ae0-47e3-40de-8329-cab00504ae75)
 
 When the user edits the text field (and presses enter or the text field loses focus), the text in the final label will also change.
+
+## Quick-App
+The Quick format is very simple to write, but a great deal of code is needed to run it.  To make this easier, the QuickApp class was created.
+
+QuickApp is a main class whose function is to read a Quick file and perform all the work of parsing, interpreting, instantiating, and rendering it.  QuickApp is agnostic of the nature of the type of rendering.
+
+QuickApp is an extension of [QonfigApp](https://github.com/Updownquark/Qommons/wiki/Qonfig#qonfig-app), and accepts the same &lt;toolkit>, &lt;special-session>, and &lt;interpretation> elements to parse, interpret, and instantiate the Quick data structures.
+
+A least one additional &lt;quick-interpretation> element must be specified, whose text is the name of a class implementing org.observe.quick.QuickInterpretation.  This class helps QuickApp configure a transformation for Quick data structures into application behaviors.
+
+To use QuickApp, create a file containing references to all toolkits, session implementation classes, and Qonfig and Quick interpretation classes needed to interpret and execute the application.  Here is the app file for the simple demo above.
+
+```xml
+<!--
+  Reference to the Quick-App Qonfig toolkit and the Quick file defining the application to run.
+  The Quick file is in the same directory as this file, so no path prefix is needed.
+-->
+<quick-app xmlns:app="Quick-App v0.1" app-file="wiki-demo.qml">
+  <!-- References Qonfig toolkits used by the application -->
+  <toolkit def="/org/qommons/config/simple-qonfig-reference.qtd" />
+  <toolkit def="/org/observe/expresso/qonfig/expresso-core.qtd">
+    <!-- The Expresso-Core toolkit defines the "expression" external type, so we need to specify its implementation -->
+    <value-type>org.observe.expresso.qonfig.ExpressionValueType</value-type>
+  </toolkit>
+  <toolkit def="/org/observe/expresso/qonfig/expresso-base.qtd" />
+  <toolkit def="/org/observe/quick/style/quick-style.qtd" />
+  <toolkit def="/org/observe/quick/quick-core.qtd" />
+  <toolkit def="/org/observe/quick/base/quick-base.qtd" />
+  <!-- Default Quick classes all use the same session implementation designed for Expresso -->
+  <special-session>org.observe.expresso.qonfig.ExpressoSessionImplV0_1</special-session>
+  <!-- Generally, one Qonfig interpretation per toolkit is needed -->
+  <interpretation>org.observe.expresso.qonfig.ExpressoBaseV0_1</interpretation>
+  <interpretation>org.observe.quick.style.QuickStyleInterpretation</interpretation>
+  <interpretation>org.observe.quick.QuickCoreInterpretation</interpretation>
+  <interpretation>org.observe.quick.base.QuickBaseInterpretation</interpretation>
+  <!-- These classes interpret the Quick data structures as application behaviors: in this case, widgets in a Swing UI -->
+  <quick-interpretation>org.observe.quick.swing.QuickCoreSwing</quick-interpretation>
+  <quick-interpretation>org.observe.quick.swing.QuickBaseSwing</quick-interpretation>
+</quick-app>
+```
+
+If a Quick application uses the Quick-X toolkit, the following additional elements would be needed:
+```xml
+  <toolkit def="/org/observe/quick/ext/quick-ext.qtd" />
+  <interpretation>org.observe.quick.ext.QuickXInterpretation</interpretation>
+  <quick-interpretation>org.observe.quick.swing.QuickXSwing</quick-interpretation>
+```
+
+### Execution
+There are two ways to tell QuickApp to load and execute an application:
+* Execute the QuickApp main class with the command-line argument "--quick-app=&lt;quick-app-file>"
+* Execute the QuickApp main class with a META-INF/MANIFEST.MF file on the classpath containing a manifest entry of "Quick-App: &lt;quick-app-file>
+
+where &lt;quick-app-file> is a reference to the app file like the one above.  The reference can be:
+* An absolute classpath entry (prefixed with '/')
+* A file path, either absolute or relative to the current directory the application is being executed in
+* A URL
+
+The first execution method would by typical of execution in development or by a script.  The second is provided for packaging a Quick application as a standalone executable jar file.
+
+### Command-line arguments
+The quick-app file generally contains all the information needed for QuickApp to create and execute an application, but it is possible to accept command-line input in a Quick application.  To do this, the &lt;models> element in the &lt;head> section of the Quick document should contain an &lt;ext-model> element.  This element may contain &lt;value>, &lt;list>, or other model structures which will be populated by command-line input from the user.
+
+The names of the values in the &lt;ext-model> will be converted from camel case (a case system where "words" in a variable name are delimited by an upper-case character, e.g. "thisIsAVariable") to kebab-case (where "words" are delimited by dashes, e.g. "this-is-a-variable").  These variables may then be specified on the command line prefixed by a double-dash and postfixed by an equals sign (e.g. "--this-is-a-variable=someValue".  The &lt;ext-model> element may also specify named &lt;ext-model> children containing model variables.  In this case, the kebab-case-converted name of the model will be prefixed to the variable name, followed by a dot (e.g. "sub-model.this-is-a-variable").
+
+The types of the &lt;ext-model> values may be:
+* String
+* boolean (or Boolean)
+* int or long (or Integer or Long)
+* double (or Double)
+* An Enum type
+* Duration
+* Instant
+* File
+* [BetterFile](https://github.com/Updownquark/Qommons/wiki)
+
+Default values may be specified for the command-line arguments via a 'default' attribute.  If a default is not provided for a &lt;value>, QuickApp will throw an exception and exit if the value is not specified via command-line.  "null" is an acceptable default for non-primitive types.  &lt;list> variables will be empty if not provided.
+
+It is also possible to allow specification of arbitrary command-line arguments not matched to any &lt;ext-model> variable by specifying a &lt;list> variable with type "String" in an &lt;ext-model> named "$UNMATCHED$".  Command-line arguments that cannot be matched to an &lt;ext-model> variable by name will be available to the application as an element in this list.
+
+Command-line arguments will be parsed and available to the application via the specified model variables in the &lt;ext-model> model.
